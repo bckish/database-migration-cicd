@@ -18,3 +18,13 @@ The script starts a uniquely named disposable PostgreSQL 16 stack, runs Flyway t
 - Require a rollback plan for destructive changes.
 
 Verified 26 November 2026: native Apple Silicon Docker, Flyway 13.13.0, PostgreSQL 16.16. All three migrations applied, replay reported the schema up to date, the single synthetic seed remained intact, and an invalid status was rejected. No deprecation or platform mismatch warning was observed in the updated run. No live databases were contacted.
+
+## MySQL and Valkey cache-aside exercise
+
+```bash
+bash mysql-valkey/verify.sh
+```
+
+The isolated Compose project starts MySQL 8.4.13 and Valkey 9.2.1 with random local credentials and no published host ports. It applies two independent SQL migrations, verifies the original synthetic order survives the additive status column, caches the status, updates the database, invalidates the cache, then confirms a two-second TTL expires while the authoritative database stays updated. Unauthenticated cache access and invalid database status are rejected. This is independent of the original PostgreSQL/Flyway pipeline.
+
+Verified 29 November 2026: all MySQL and Valkey assertions passed on local Docker; the temporary project was removed. Managed RDS/ElastiCache, TLS, replication and live migrations are not tested.
