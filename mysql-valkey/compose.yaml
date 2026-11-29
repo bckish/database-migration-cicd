@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_ROOT_PASSWORD: "${LAB_ROOT_PASSWORD:?Run verify.sh}"
+      MYSQL_DATABASE: synthetic
+      MYSQL_USER: lab
+      MYSQL_PASSWORD: "${LAB_DB_PASSWORD:?Run verify.sh}"
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h localhost --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  valkey:
+    image: valkey/valkey:9.2.1
+    environment:
+      LAB_CACHE_PASSWORD: "${LAB_CACHE_PASSWORD:?Run verify.sh}"
+    command: [sh, -ec, 'exec valkey-server --requirepass "$$LAB_CACHE_PASSWORD" --save "" --appendonly no']
