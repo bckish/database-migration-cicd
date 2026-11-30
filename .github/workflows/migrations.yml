@@ -13,3 +13,15 @@ jobs:
       - run: bash scripts/verify.sh
       - run: bash mysql-valkey/verify.sh
       - run: bash mongo/verify.sh
+  atlas-schema:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.8
+      - run: terraform -chdir=atlas fmt -check -recursive
+      - run: terraform -chdir=atlas init -backend=false -input=false
+      - run: terraform -chdir=atlas validate && terraform -chdir=atlas test
