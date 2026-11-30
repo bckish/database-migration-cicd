@@ -1,0 +1,12 @@
+services:
+  mongo:
+    image: mongo:8.0.38
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: lab-admin
+      MONGO_INITDB_ROOT_PASSWORD: "${LAB_MONGO_ADMIN:?Run verify.sh}"
+    volumes:
+      - mongo-data:/data/db
+      - ./bootstrap.js:/lab/bootstrap.js:ro
+      - ./verify.js:/lab/verify.js:ro
+volumes:
+  mongo-data:
