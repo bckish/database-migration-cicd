@@ -28,3 +28,12 @@ bash mysql-valkey/verify.sh
 The isolated Compose project starts MySQL 8.4.13 and Valkey 9.2.1 with random local credentials and no published host ports. It applies two independent SQL migrations, verifies the original synthetic order survives the additive status column, caches the status, updates the database, invalidates the cache, then confirms a two-second TTL expires while the authoritative database stays updated. Unauthenticated cache access and invalid database status are rejected. This is independent of the original PostgreSQL/Flyway pipeline.
 
 Verified 29 November 2026: all MySQL and Valkey assertions passed on local Docker; the temporary project was removed. Managed RDS/ElastiCache, TLS, replication and live migrations are not tested.
+## MongoDB document and persistence lab
+
+```bash
+bash mongo/verify.sh
+```
+
+The lab runs MongoDB 8.0.38 in a private Compose project with no published ports, a disposable named volume and generated administrator/application passwords. It creates a scoped `checkout` application user, strict JSON-schema validation and a unique order index. The verifier rejects unauthenticated and cross-database reads, duplicate IDs, negative amounts and invalid status; it transitions one synthetic order to approved and checks it after a real database restart.
+
+Verified 30 November 2026: all authentication, validation, uniqueness, update and persistence checks passed. This is a local MongoDB substitute only, not an Atlas deployment, replica set, production TLS/backup or real transaction-data claim. See [MongoDB 8.0 releases](https://www.mongodb.com/docs/v8.0/release-notes/8.0/).
