@@ -1,0 +1,19 @@
+x-mysql: &mysql
+  image: mysql:8.4.13
+  environment:
+    MYSQL_ROOT_PASSWORD: ${LAB_ROOT_PASSWORD:?run verify.sh}
+  networks: [lab]
+services:
+  primary:
+    <<: *mysql
+    command: [--server-id=1, --log-bin=mysql-bin, --gtid-mode=ON, --enforce-gtid-consistency=ON]
+    volumes: [primary-data:/var/lib/mysql]
+  replica:
+    <<: *mysql
+    command: [--server-id=2, --log-bin=mysql-bin, --gtid-mode=ON, --enforce-gtid-consistency=ON]
+    volumes: [replica-data:/var/lib/mysql]
+networks:
+  lab: {internal: true}
+volumes:
+  primary-data:
+  replica-data:
