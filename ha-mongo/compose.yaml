@@ -1,0 +1,30 @@
+x-mongo: &mongo
+  image: mongo:8.0.38
+  command: [mongod, --replSet, lab, --bind_ip_all, --keyFile, /keys/repl-key]
+  environment:
+    LAB_PASSWORD: ${LAB_PASSWORD:?run verify.sh}
+    LAB_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?run verify.sh}
+  networks: [lab]
+services:
+  init:
+    image: mongo:8.0.38
+    entrypoint: [bash, -ec]
+    command: ['umask 077; head -c 96 /dev/urandom | base64 > /keys/repl-key; chown mongodb:mongodb /keys/repl-key; chmod 400 /keys/repl-key']
+    volumes: [keys:/keys]
+    networks: [lab]
+  mongo1:
+    <<: *mongo
+    volumes: [keys:/keys:ro, data1:/data/db]
+  mongo2:
+    <<: *mongo
+    volumes: [keys:/keys:ro, data2:/data/db]
+  mongo3:
+    <<: *mongo
+    volumes: [keys:/keys:ro, data3:/data/db]
+networks:
+  lab: {internal: true}
+volumes:
+  keys:
+  data1:
+  data2:
+  data3:

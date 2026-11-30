@@ -1,0 +1,14 @@
+x-valkey: &valkey
+  image: valkey/valkey:9.2.1
+  environment:
+    LAB_CACHE_PASSWORD: ${LAB_CACHE_PASSWORD:?run verify.sh}
+  networks: [lab]
+services:
+  primary:
+    <<: *valkey
+    command: [sh, -ec, 'exec valkey-server --requirepass "$$LAB_CACHE_PASSWORD" --masterauth "$$LAB_CACHE_PASSWORD" --appendonly yes']
+  replica:
+    <<: *valkey
+    command: [sh, -ec, 'exec valkey-server --requirepass "$$LAB_CACHE_PASSWORD" --masterauth "$$LAB_CACHE_PASSWORD" --replicaof primary 6379 --appendonly yes']
+networks:
+  lab: {internal: true}

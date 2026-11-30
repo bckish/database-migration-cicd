@@ -79,3 +79,21 @@ Verified 30 November 2026: MySQL 8.0.46 → 8.4.13. The target initially matched
 4. Production changes, snapshots, clones, replication and Blue/Green resources require separate cost approval. If the prechecks fail, stop. After writes move to a new target, rollback requires reconciling those writes; never assume an in-place downgrade is supported.
 
 No RDS API calls or paid resources were used. The official [RDS major-version upgrade guidance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.MySQL.Major.html) describes the managed prechecks and compatibility constraints.
+
+## Local database replication and continuity drills
+
+```bash
+bash ha-mysql/verify.sh
+bash ha-mongo/verify.sh
+bash ha-valkey/verify.sh
+```
+
+Each lab uses a unique internal Docker network, generated lab credentials, exclusively synthetic records and no published ports. Cleanup removes only the temporary project containers and volumes.
+
+| Lab | Actual local checks | Production limitations |
+| --- | --- | --- |
+| MySQL 8.4.13 | Two servers with GTID auto-positioning; waited for the exact source GTID set, confirmed two rows, denied a write on the read-only replica, stopped the source and manually promoted the replica; all three records preserved. | Asynchronous replication, no automatic failover, managed RDS, fencing orchestration, TLS or RPO guarantee. Never restart an old writable source without reconciliation. |
+| MongoDB 8.0.38 | Three keyfile-authenticated voting members; separate user administrator and database-scoped application user; majority-acknowledged writes before stopping the primary; remaining two elected a new primary and accepted a new majority write. | No Atlas service, production TLS, zone outage, backups or measured RTO. |
+| Valkey 9.2.1 | Authenticated primary/replica; required a replica acknowledgment in the same client session, verified the key, rejected replica writes, stopped the primary and manually promoted the replica. | Asynchronous replication, no Sentinel or managed ElastiCache automatic failover, no TLS or RPO guarantee. |
+
+Verified 30 November 2026: all three real local continuity drills passed. These are local practice equivalents for HA designs, not evidence of a provisioned AWS or Atlas service. See [MySQL GTID auto-positioning](https://dev.mysql.com/doc/refman/8.4/en/replication-gtids-auto-positioning.html) and [MongoDB replica sets with keyfile authentication](https://www.mongodb.com/docs/v8.0/tutorial/deploy-replica-set-with-keyfile-access-control/).

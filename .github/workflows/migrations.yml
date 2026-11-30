@@ -15,6 +15,15 @@ jobs:
       - run: bash mongo/verify.sh
       - run: bash upgrade/verify.sh
       - run: bash mysql-upgrade/verify.sh
+  local-replicas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ha-mysql/verify.sh
+      - run: bash ha-valkey/verify.sh
+      - run: bash ha-mongo/verify.sh
   atlas-schema:
     runs-on: ubuntu-latest
     permissions:
