@@ -1,0 +1,22 @@
+services:
+  source:
+    image: postgres:16.16-alpine
+    environment: {POSTGRES_USER: app, POSTGRES_DB: app, POSTGRES_PASSWORD: '${LAB_DB_PASSWORD:?}' }
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  target:
+    image: postgres:18.7-alpine
+    environment: {POSTGRES_USER: app, POSTGRES_DB: app, POSTGRES_PASSWORD: '${LAB_DB_PASSWORD:?}' }
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U app -d app']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+  flyway:
+    image: flyway/flyway:13.13.0-alpine
+    environment: {FLYWAY_USER: app, FLYWAY_PASSWORD: '${LAB_DB_PASSWORD:?}', FLYWAY_LOCATIONS: 'filesystem:/migrations'}
+    volumes:
+      - ../migrations:/migrations:ro

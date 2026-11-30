@@ -50,3 +50,13 @@ terraform -chdir=atlas test
 The separate root uses pinned MongoDB Atlas provider 2.22.0 and defaults `enable_atlas` to false. It models an environment-specific project, three-member M10 replica set with backups/point-in-time recovery and termination protection, an Atlas-side AWS PrivateLink endpoint service, and an IAM role-authenticated database user restricted to the checkout database and cluster. No public IP access-list resource or password is included. The corresponding AWS endpoint and Atlas endpoint association, actual IAM role, organization, routing, region support and client TLS are not implemented or verified.
 
 Verified 30 November 2026: all three mocked plan tests passed, and signed Mac/Linux provider checksums were recorded. No Atlas API authentication, actual AWS endpoint, database cluster or paid resource was used. M10 and PrivateLink would incur charges if deployed. See [Atlas private endpoint resource](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs/resources/privatelink_endpoint).
+
+## PostgreSQL major-version upgrade rehearsal
+
+```bash
+bash upgrade/verify.sh
+```
+
+Two disposable database containers run PostgreSQL 16.16 and 18.7 with generated credentials and no host ports. Flyway applies the three existing migrations to the source; the newer `pg_dump` client makes a logical custom-format archive over the internal Compose network. The archive is restored into the clean target in a single transaction. The script compares a deterministic data fingerprint and migration checksums, validates and replays Flyway on the target, tests the restored index and status constraint, then checks the sequence by inserting an additional synthetic row into the target only.
+
+Verified 30 November 2026: the source and freshly restored target initially contained the same two rows; all three migration checksums matched, Flyway validation passed and replay was a no-op. The index and constraint survived, the target accepted a new unique ID, and the original source remained unchanged. The drill demonstrates logical upgrade and pre-write fallback readiness; after writes diverge, rollback needs an explicit reconciliation plan. It is not an in-place `pg_upgrade`, live cutover, replication, measured downtime or managed RDS upgrade. Both disposable databases and the temporary archive are removed on exit.

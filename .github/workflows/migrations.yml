@@ -13,6 +13,7 @@ jobs:
       - run: bash scripts/verify.sh
       - run: bash mysql-valkey/verify.sh
       - run: bash mongo/verify.sh
+      - run: bash upgrade/verify.sh
   atlas-schema:
     runs-on: ubuntu-latest
     permissions:
