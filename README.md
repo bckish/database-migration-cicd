@@ -37,3 +37,16 @@ bash mongo/verify.sh
 The lab runs MongoDB 8.0.38 in a private Compose project with no published ports, a disposable named volume and generated administrator/application passwords. It creates a scoped `checkout` application user, strict JSON-schema validation and a unique order index. The verifier rejects unauthenticated and cross-database reads, duplicate IDs, negative amounts and invalid status; it transitions one synthetic order to approved and checks it after a real database restart.
 
 Verified 30 November 2026: all authentication, validation, uniqueness, update and persistence checks passed. This is a local MongoDB substitute only, not an Atlas deployment, replica set, production TLS/backup or real transaction-data claim. See [MongoDB 8.0 releases](https://www.mongodb.com/docs/v8.0/release-notes/8.0/).
+
+## Optional Atlas infrastructure model (mock only)
+
+```bash
+terraform -chdir=atlas init -backend=false -input=false
+terraform -chdir=atlas fmt -check -recursive
+terraform -chdir=atlas validate
+terraform -chdir=atlas test
+```
+
+The separate root uses pinned MongoDB Atlas provider 2.22.0 and defaults `enable_atlas` to false. It models an environment-specific project, three-member M10 replica set with backups/point-in-time recovery and termination protection, an Atlas-side AWS PrivateLink endpoint service, and an IAM role-authenticated database user restricted to the checkout database and cluster. No public IP access-list resource or password is included. The corresponding AWS endpoint and Atlas endpoint association, actual IAM role, organization, routing, region support and client TLS are not implemented or verified.
+
+Verified 30 November 2026: all three mocked plan tests passed, and signed Mac/Linux provider checksums were recorded. No Atlas API authentication, actual AWS endpoint, database cluster or paid resource was used. M10 and PrivateLink would incur charges if deployed. See [Atlas private endpoint resource](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs/resources/privatelink_endpoint).
